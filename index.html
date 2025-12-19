@@ -1,0 +1,2093 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PDF Master AI - معالج PDF الذكي</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --secondary: #8b5cf6;
+            --accent: #06b6d4;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --dark-bg: #0f172a;
+            --dark-card: #1e293b;
+            --dark-border: #334155;
+            --light-bg: #f8fafc;
+            --light-card: #ffffff;
+            --light-border: #e2e8f0;
+            --gradient-1: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --gradient-2: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            --gradient-3: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            --gradient-4: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+            --gradient-5: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+            --gradient-hero: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background: var(--dark-bg);
+            color: #e2e8f0;
+            overflow-x: hidden;
+            transition: all 0.5s ease;
+        }
+
+        body.light-mode {
+            background: var(--light-bg);
+            color: #1e293b;
+        }
+
+        /* ===== Animated Background ===== */
+        .bg-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+        }
+
+        .bg-animation .blob {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.5;
+            animation: float 20s infinite ease-in-out;
+        }
+
+        .blob:nth-child(1) {
+            width: 600px;
+            height: 600px;
+            background: var(--primary);
+            top: -200px;
+            right: -200px;
+            animation-delay: 0s;
+        }
+
+        .blob:nth-child(2) {
+            width: 500px;
+            height: 500px;
+            background: var(--secondary);
+            bottom: -150px;
+            left: -150px;
+            animation-delay: -5s;
+        }
+
+        .blob:nth-child(3) {
+            width: 400px;
+            height: 400px;
+            background: var(--accent);
+            top: 50%;
+            left: 50%;
+            animation-delay: -10s;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            25% { transform: translate(50px, -50px) scale(1.1); }
+            50% { transform: translate(-30px, 30px) scale(0.9); }
+            75% { transform: translate(-50px, -20px) scale(1.05); }
+        }
+
+        /* ===== Header ===== */
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            padding: 1rem 2rem;
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--dark-border);
+            transition: all 0.3s ease;
+        }
+
+        body.light-mode header {
+            background: rgba(255, 255, 255, 0.9);
+            border-bottom: 1px solid var(--light-border);
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1.5rem;
+            font-weight: 800;
+            background: var(--gradient-1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .logo-icon {
+            width: 45px;
+            height: 45px;
+            background: var(--gradient-1);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.2rem;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: inherit;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--gradient-1);
+            transition: width 0.3s ease;
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .theme-toggle {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            border: 2px solid var(--dark-border);
+            background: transparent;
+            color: inherit;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            transition: all 0.3s ease;
+        }
+
+        body.light-mode .theme-toggle {
+            border-color: var(--light-border);
+        }
+
+        .theme-toggle:hover {
+            background: var(--gradient-1);
+            color: white;
+            border-color: transparent;
+            transform: rotate(180deg);
+        }
+
+        .cta-btn {
+            padding: 12px 28px;
+            background: var(--gradient-1);
+            border: none;
+            border-radius: 50px;
+            color: white;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .cta-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.5);
+        }
+
+        /* ===== Hero Section ===== */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 120px 2rem 60px;
+            position: relative;
+        }
+
+        .hero-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem;
+            align-items: center;
+        }
+
+        .hero-text h1 {
+            font-size: 4rem;
+            font-weight: 900;
+            line-height: 1.1;
+            margin-bottom: 1.5rem;
+        }
+
+        .hero-text h1 span {
+            background: var(--gradient-hero);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero-text p {
+            font-size: 1.3rem;
+            opacity: 0.8;
+            margin-bottom: 2rem;
+            line-height: 1.8;
+        }
+
+        .hero-badges {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .badge {
+            padding: 8px 16px;
+            border-radius: 50px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .badge.pwa {
+            background: rgba(16, 185, 129, 0.2);
+            color: #10b981;
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+
+        .badge.ai {
+            background: rgba(139, 92, 246, 0.2);
+            color: #a78bfa;
+            border: 1px solid rgba(139, 92, 246, 0.3);
+        }
+
+        .badge.privacy {
+            background: rgba(6, 182, 212, 0.2);
+            color: #22d3ee;
+            border: 1px solid rgba(6, 182, 212, 0.3);
+        }
+
+        .badge.arabic {
+            background: rgba(245, 158, 11, 0.2);
+            color: #fbbf24;
+            border: 1px solid rgba(245, 158, 11, 0.3);
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .btn-primary {
+            padding: 16px 36px;
+            background: var(--gradient-1);
+            border: none;
+            border-radius: 50px;
+            color: white;
+            font-weight: 700;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 4px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 30px rgba(102, 126, 234, 0.5);
+        }
+
+        .btn-secondary {
+            padding: 16px 36px;
+            background: transparent;
+            border: 2px solid var(--dark-border);
+            border-radius: 50px;
+            color: inherit;
+            font-weight: 700;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        body.light-mode .btn-secondary {
+            border-color: var(--light-border);
+        }
+
+        .btn-secondary:hover {
+            background: var(--dark-card);
+            border-color: var(--primary);
+        }
+
+        body.light-mode .btn-secondary:hover {
+            background: var(--light-card);
+        }
+
+        /* Hero Visual */
+        .hero-visual {
+            position: relative;
+        }
+
+        .app-preview {
+            background: var(--dark-card);
+            border-radius: 24px;
+            padding: 1.5rem;
+            border: 1px solid var(--dark-border);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            position: relative;
+            overflow: hidden;
+        }
+
+        body.light-mode .app-preview {
+            background: var(--light-card);
+            border-color: var(--light-border);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.15);
+        }
+
+        .app-preview::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 50px;
+            background: linear-gradient(90deg, #ef4444, #f59e0b, #10b981);
+            opacity: 0.1;
+        }
+
+        .app-header {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 1rem;
+        }
+
+        .app-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+
+        .app-dot:nth-child(1) { background: #ef4444; }
+        .app-dot:nth-child(2) { background: #f59e0b; }
+        .app-dot:nth-child(3) { background: #10b981; }
+
+        .app-content {
+            display: grid;
+            gap: 1rem;
+        }
+
+        .app-toolbar {
+            display: flex;
+            gap: 0.5rem;
+            padding: 0.75rem;
+            background: rgba(99, 102, 241, 0.1);
+            border-radius: 12px;
+        }
+
+        .tool-btn {
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            background: var(--gradient-1);
+            color: white;
+            border: none;
+        }
+
+        .app-pdf-area {
+            height: 200px;
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.1), rgba(139, 92, 246, 0.1));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px dashed var(--dark-border);
+        }
+
+        body.light-mode .app-pdf-area {
+            border-color: var(--light-border);
+        }
+
+        .app-pdf-area i {
+            font-size: 4rem;
+            background: var(--gradient-1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .floating-elements {
+            position: absolute;
+        }
+
+        .floating-card {
+            position: absolute;
+            padding: 1rem 1.5rem;
+            background: var(--dark-card);
+            border-radius: 16px;
+            border: 1px solid var(--dark-border);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            animation: floatCard 6s infinite ease-in-out;
+        }
+
+        body.light-mode .floating-card {
+            background: var(--light-card);
+            border-color: var(--light-border);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        .floating-card.ai {
+            top: 10%;
+            right: -50px;
+            animation-delay: 0s;
+        }
+
+        .floating-card.translate {
+            bottom: 20%;
+            left: -80px;
+            animation-delay: -2s;
+        }
+
+        .floating-card.privacy {
+            bottom: 5%;
+            right: 10%;
+            animation-delay: -4s;
+        }
+
+        .floating-card i {
+            font-size: 1.5rem;
+        }
+
+        .floating-card.ai i { color: #8b5cf6; }
+        .floating-card.translate i { color: #06b6d4; }
+        .floating-card.privacy i { color: #10b981; }
+
+        @keyframes floatCard {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+
+        /* ===== Section Styles ===== */
+        section {
+            padding: 100px 2rem;
+            position: relative;
+        }
+
+        .section-header {
+            text-align: center;
+            max-width: 800px;
+            margin: 0 auto 4rem;
+        }
+
+        .section-badge {
+            display: inline-block;
+            padding: 8px 20px;
+            background: rgba(99, 102, 241, 0.15);
+            border-radius: 50px;
+            color: var(--primary);
+            font-weight: 600;
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+        }
+
+        .section-header h2 {
+            font-size: 3rem;
+            font-weight: 800;
+            margin-bottom: 1rem;
+        }
+
+        .section-header h2 span {
+            background: var(--gradient-1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .section-header p {
+            font-size: 1.2rem;
+            opacity: 0.7;
+            line-height: 1.8;
+        }
+
+        /* ===== Value Proposition ===== */
+        .value-grid {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+        }
+
+        .value-card {
+            background: var(--dark-card);
+            border-radius: 24px;
+            padding: 2.5rem;
+            border: 1px solid var(--dark-border);
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        body.light-mode .value-card {
+            background: var(--light-card);
+            border-color: var(--light-border);
+        }
+
+        .value-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: var(--gradient-1);
+            transform: scaleX(0);
+            transition: transform 0.4s ease;
+        }
+
+        .value-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .value-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(99, 102, 241, 0.2);
+        }
+
+        .value-icon {
+            width: 70px;
+            height: 70px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .value-icon.gradient-1 {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.2), rgba(139, 92, 246, 0.2));
+            color: #a5b4fc;
+        }
+
+        .value-icon.gradient-2 {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(52, 211, 153, 0.2));
+            color: #6ee7b7;
+        }
+
+        .value-icon.gradient-3 {
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.2), rgba(251, 191, 36, 0.2));
+            color: #fcd34d;
+        }
+
+        .value-icon.gradient-4 {
+            background: linear-gradient(135deg, rgba(6, 182, 212, 0.2), rgba(34, 211, 238, 0.2));
+            color: #67e8f9;
+        }
+
+        .value-icon.gradient-5 {
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.2), rgba(248, 113, 113, 0.2));
+            color: #fca5a5;
+        }
+
+        .value-icon.gradient-6 {
+            background: linear-gradient(135deg, rgba(168, 85, 247, 0.2), rgba(192, 132, 252, 0.2));
+            color: #d8b4fe;
+        }
+
+        .value-card h3 {
+            font-size: 1.4rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+
+        .value-card p {
+            opacity: 0.7;
+            line-height: 1.7;
+        }
+
+        /* ===== Customers Section ===== */
+        .customers-grid {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .customer-card {
+            background: var(--dark-card);
+            border-radius: 20px;
+            padding: 2rem;
+            border: 1px solid var(--dark-border);
+            text-align: center;
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        body.light-mode .customer-card {
+            background: var(--light-card);
+            border-color: var(--light-border);
+        }
+
+        .customer-card:hover {
+            transform: scale(1.05);
+            border-color: var(--primary);
+        }
+
+        .customer-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            margin: 0 auto 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+        }
+
+        .customer-card:nth-child(1) .customer-avatar {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+        }
+
+        .customer-card:nth-child(2) .customer-avatar {
+            background: linear-gradient(135deg, #f093fb, #f5576c);
+        }
+
+        .customer-card:nth-child(3) .customer-avatar {
+            background: linear-gradient(135deg, #4facfe, #00f2fe);
+        }
+
+        .customer-card:nth-child(4) .customer-avatar {
+            background: linear-gradient(135deg, #43e97b, #38f9d7);
+        }
+
+        .customer-card:nth-child(5) .customer-avatar {
+            background: linear-gradient(135deg, #fa709a, #fee140);
+        }
+
+        .customer-card h3 {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .customer-card p {
+            opacity: 0.7;
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+
+        /* ===== Tech Stack ===== */
+        .tech-grid {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .tech-card {
+            background: var(--dark-card);
+            border-radius: 20px;
+            padding: 2rem;
+            border: 1px solid var(--dark-border);
+            text-align: center;
+            transition: all 0.4s ease;
+        }
+
+        body.light-mode .tech-card {
+            background: var(--light-card);
+            border-color: var(--light-border);
+        }
+
+        .tech-card:hover {
+            transform: translateY(-8px);
+            border-color: var(--primary);
+            box-shadow: 0 15px 30px rgba(99, 102, 241, 0.2);
+        }
+
+        .tech-logo {
+            width: 60px;
+            height: 60px;
+            margin: 0 auto 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+        }
+
+        .tech-card h4 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .tech-card p {
+            font-size: 0.85rem;
+            opacity: 0.6;
+        }
+
+        /* ===== Features Section ===== */
+        .features-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem;
+            align-items: center;
+        }
+
+        .features-list {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+
+        .feature-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+            padding: 1.25rem;
+            background: var(--dark-card);
+            border-radius: 16px;
+            border: 1px solid var(--dark-border);
+            transition: all 0.3s ease;
+        }
+
+        body.light-mode .feature-item {
+            background: var(--light-card);
+            border-color: var(--light-border);
+        }
+
+        .feature-item:hover {
+            border-color: var(--primary);
+            transform: translateX(-5px);
+        }
+
+        .feature-check {
+            width: 28px;
+            height: 28px;
+            background: linear-gradient(135deg, #10b981, #34d399);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            flex-shrink: 0;
+        }
+
+        .feature-text h4 {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .feature-text p {
+            font-size: 0.85rem;
+            opacity: 0.6;
+        }
+
+        .features-visual {
+            position: relative;
+        }
+
+        .features-showcase {
+            background: var(--dark-card);
+            border-radius: 24px;
+            padding: 2rem;
+            border: 1px solid var(--dark-border);
+        }
+
+        body.light-mode .features-showcase {
+            background: var(--light-card);
+            border-color: var(--light-border);
+        }
+
+        .language-pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            justify-content: center;
+        }
+
+        .lang-pill {
+            padding: 12px 24px;
+            border-radius: 50px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .lang-pill:hover {
+            transform: scale(1.1);
+        }
+
+        .lang-pill.ar {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.2), rgba(139, 92, 246, 0.2));
+            color: #a5b4fc;
+        }
+
+        .lang-pill.ary {
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.2), rgba(251, 191, 36, 0.2));
+            color: #fcd34d;
+        }
+
+        .lang-pill.en {
+            background: linear-gradient(135deg, rgba(6, 182, 212, 0.2), rgba(34, 211, 238, 0.2));
+            color: #67e8f9;
+        }
+
+        .lang-pill.fr {
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.2), rgba(248, 113, 113, 0.2));
+            color: #fca5a5;
+        }
+
+        .lang-pill.es {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(52, 211, 153, 0.2));
+            color: #6ee7b7;
+        }
+
+        .lang-pill.de {
+            background: linear-gradient(135deg, rgba(168, 85, 247, 0.2), rgba(192, 132, 252, 0.2));
+            color: #d8b4fe;
+        }
+
+        /* ===== Business Model ===== */
+        .business-grid {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        .business-card {
+            background: var(--dark-card);
+            border-radius: 24px;
+            padding: 2rem;
+            border: 1px solid var(--dark-border);
+            transition: all 0.4s ease;
+        }
+
+        body.light-mode .business-card {
+            background: var(--light-card);
+            border-color: var(--light-border);
+        }
+
+        .business-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        .business-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--dark-border);
+        }
+
+        body.light-mode .business-header {
+            border-color: var(--light-border);
+        }
+
+        .business-emoji {
+            font-size: 2rem;
+        }
+
+        .business-header h3 {
+            font-size: 1.2rem;
+            font-weight: 700;
+        }
+
+        .business-list {
+            list-style: none;
+        }
+
+        .business-list li {
+            padding: 0.75rem 0;
+            display: flex;
+            align-items: flex-start;
+            gap: 0.75rem;
+            opacity: 0.85;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        body.light-mode .business-list li {
+            border-color: rgba(0, 0, 0, 0.05);
+        }
+
+        .business-list li:last-child {
+            border-bottom: none;
+        }
+
+        .business-list li i {
+            color: var(--primary);
+            margin-top: 4px;
+        }
+
+        /* ===== Pricing ===== */
+        .pricing-grid {
+            max-width: 1000px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        .pricing-card {
+            background: var(--dark-card);
+            border-radius: 24px;
+            padding: 3rem 2rem;
+            border: 1px solid var(--dark-border);
+            text-align: center;
+            position: relative;
+            transition: all 0.4s ease;
+        }
+
+        body.light-mode .pricing-card {
+            background: var(--light-card);
+            border-color: var(--light-border);
+        }
+
+        .pricing-card.featured {
+            border-color: var(--primary);
+            transform: scale(1.05);
+        }
+
+        .pricing-card.featured::before {
+            content: 'الأكثر شعبية';
+            position: absolute;
+            top: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 8px 24px;
+            background: var(--gradient-1);
+            border-radius: 50px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: white;
+        }
+
+        .pricing-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(99, 102, 241, 0.2);
+        }
+
+        .pricing-card.featured:hover {
+            transform: scale(1.05) translateY(-10px);
+        }
+
+        .pricing-name {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .pricing-price {
+            font-size: 3.5rem;
+            font-weight: 900;
+            background: var(--gradient-1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.5rem;
+        }
+
+        .pricing-period {
+            opacity: 0.6;
+            margin-bottom: 2rem;
+        }
+
+        .pricing-features {
+            list-style: none;
+            text-align: right;
+            margin-bottom: 2rem;
+        }
+
+        .pricing-features li {
+            padding: 0.75rem 0;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .pricing-features li i {
+            color: var(--success);
+        }
+
+        .pricing-features li i.fa-times {
+            color: var(--danger);
+        }
+
+        .pricing-btn {
+            width: 100%;
+            padding: 16px;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .pricing-btn.primary {
+            background: var(--gradient-1);
+            border: none;
+            color: white;
+        }
+
+        .pricing-btn.secondary {
+            background: transparent;
+            border: 2px solid var(--dark-border);
+            color: inherit;
+        }
+
+        body.light-mode .pricing-btn.secondary {
+            border-color: var(--light-border);
+        }
+
+        /* ===== Competitive Advantage ===== */
+        .advantage-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .advantage-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2rem;
+        }
+
+        .advantage-card {
+            background: var(--dark-card);
+            border-radius: 24px;
+            padding: 3rem 2rem;
+            border: 1px solid var(--dark-border);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.4s ease;
+        }
+
+        body.light-mode .advantage-card {
+            background: var(--light-card);
+            border-color: var(--light-border);
+        }
+
+        .advantage-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+        }
+
+        .advantage-card:nth-child(1)::before { background: var(--gradient-1); }
+        .advantage-card:nth-child(2)::before { background: var(--gradient-5); }
+        .advantage-card:nth-child(3)::before { background: var(--gradient-4); }
+
+        .advantage-card:hover {
+            transform: translateY(-15px);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
+        }
+
+        .advantage-icon {
+            width: 100px;
+            height: 100px;
+            margin: 0 auto 2rem;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+        }
+
+        .advantage-card:nth-child(1) .advantage-icon {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.2), rgba(139, 92, 246, 0.2));
+            color: #a5b4fc;
+        }
+
+        .advantage-card:nth-child(2) .advantage-icon {
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.2), rgba(251, 191, 36, 0.2));
+            color: #fcd34d;
+        }
+
+        .advantage-card:nth-child(3) .advantage-icon {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(52, 211, 153, 0.2));
+            color: #6ee7b7;
+        }
+
+        .advantage-card h3 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+
+        .advantage-card p {
+            opacity: 0.7;
+            line-height: 1.7;
+        }
+
+        /* ===== Stats Section ===== */
+        .stats-section {
+            background: var(--gradient-1);
+            padding: 80px 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stats-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+        }
+
+        .stats-grid {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 2rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .stat-item {
+            text-align: center;
+            color: white;
+        }
+
+        .stat-number {
+            font-size: 4rem;
+            font-weight: 900;
+            line-height: 1;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        /* ===== Footer ===== */
+        footer {
+            background: var(--dark-card);
+            padding: 80px 2rem 30px;
+            border-top: 1px solid var(--dark-border);
+        }
+
+        body.light-mode footer {
+            background: var(--light-card);
+            border-color: var(--light-border);
+        }
+
+        .footer-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 2fr repeat(3, 1fr);
+            gap: 3rem;
+            margin-bottom: 4rem;
+        }
+
+        .footer-brand {
+            padding-left: 2rem;
+        }
+
+        .footer-logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1.5rem;
+            font-weight: 800;
+            margin-bottom: 1.5rem;
+            background: var(--gradient-1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .footer-brand p {
+            opacity: 0.7;
+            line-height: 1.8;
+            margin-bottom: 1.5rem;
+        }
+
+        .social-links {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .social-link {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: inherit;
+            transition: all 0.3s ease;
+        }
+
+        body.light-mode .social-link {
+            background: rgba(0, 0, 0, 0.05);
+        }
+
+        .social-link:hover {
+            background: var(--gradient-1);
+            color: white;
+            transform: translateY(-5px);
+        }
+
+        .footer-column h4 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+        }
+
+        .footer-links {
+            list-style: none;
+        }
+
+        .footer-links li {
+            margin-bottom: 0.75rem;
+        }
+
+        .footer-links a {
+            color: inherit;
+            opacity: 0.7;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+
+        .footer-links a:hover {
+            opacity: 1;
+            color: var(--primary);
+        }
+
+        .footer-bottom {
+            text-align: center;
+            padding-top: 2rem;
+            border-top: 1px solid var(--dark-border);
+            opacity: 0.6;
+        }
+
+        body.light-mode .footer-bottom {
+            border-color: var(--light-border);
+        }
+
+        /* ===== Responsive ===== */
+        @media (max-width: 1200px) {
+            .hero-content {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+
+            .hero-badges, .hero-buttons {
+                justify-content: center;
+            }
+
+            .floating-card {
+                display: none;
+            }
+
+            .features-container {
+                grid-template-columns: 1fr;
+            }
+
+            .advantage-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .footer-content {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+            }
+
+            .hero-text h1 {
+                font-size: 2.5rem;
+            }
+
+            .section-header h2 {
+                font-size: 2rem;
+            }
+
+            .hero-buttons {
+                flex-direction: column;
+            }
+
+            .features-list {
+                grid-template-columns: 1fr;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .footer-content {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+
+            .footer-brand {
+                padding-left: 0;
+            }
+
+            .social-links {
+                justify-content: center;
+            }
+        }
+
+        /* ===== Scroll Animations ===== */
+        .fade-in {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.6s ease;
+        }
+
+        .fade-in.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* ===== Custom Scrollbar ===== */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--dark-bg);
+        }
+
+        body.light-mode ::-webkit-scrollbar-track {
+            background: var(--light-bg);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--gradient-1);
+            border-radius: 5px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--primary-dark);
+        }
+    </style>
+</head>
+<body>
+    <!-- Animated Background -->
+    <div class="bg-animation">
+        <div class="blob"></div>
+        <div class="blob"></div>
+        <div class="blob"></div>
+    </div>
+
+    <!-- Header -->
+    <header>
+        <div class="header-content">
+            <div class="logo">
+                <div class="logo-icon">
+                    <i class="fas fa-file-pdf"></i>
+                </div>
+                PDF Master AI
+            </div>
+            <nav>
+                <ul class="nav-links">
+                    <li><a href="#features">الميزات</a></li>
+                    <li><a href="#customers">العملاء</a></li>
+                    <li><a href="#tech">التقنيات</a></li>
+                    <li><a href="#pricing">الأسعار</a></li>
+                </ul>
+            </nav>
+            <div class="header-actions">
+                <button class="theme-toggle" onclick="toggleTheme()">
+                    <i class="fas fa-moon"></i>
+                </button>
+                <button class="cta-btn">جرّب الآن مجاناً</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-content">
+            <div class="hero-text">
+                <h1>
+                    معالجة PDF بقوة
+                    <span>الذكاء الاصطناعي</span>
+                </h1>
+                <p>
+                    تطبيق ويب تقدمي يعمل بالكامل على جهازك مع خصوصية تامة. 
+                    ترجمة، تلخيص، وشرح بالعربية والدارجة المغربية!
+                </p>
+                <div class="hero-badges">
+                    <span class="badge pwa">
+                        <i class="fas fa-mobile-alt"></i>
+                        PWA
+                    </span>
+                    <span class="badge ai">
+                        <i class="fas fa-brain"></i>
+                        Gemini AI
+                    </span>
+                    <span class="badge privacy">
+                        <i class="fas fa-shield-alt"></i>
+                        100% خاص
+                    </span>
+                    <span class="badge arabic">
+                        <i class="fas fa-language"></i>
+                        الدارجة المغربية
+                    </span>
+                </div>
+                <div class="hero-buttons">
+                    <button class="btn-primary">
+                        <i class="fas fa-rocket"></i>
+                        ابدأ الآن مجاناً
+                    </button>
+                    <button class="btn-secondary">
+                        <i class="fab fa-github"></i>
+                        عرض الكود
+                    </button>
+                </div>
+            </div>
+            <div class="hero-visual">
+                <div class="app-preview">
+                    <div class="app-header">
+                        <div class="app-dot"></div>
+                        <div class="app-dot"></div>
+                        <div class="app-dot"></div>
+                    </div>
+                    <div class="app-content">
+                        <div class="app-toolbar">
+                            <button class="tool-btn">📤 رفع PDF</button>
+                            <button class="tool-btn">🤖 ترجمة</button>
+                            <button class="tool-btn">📝 تلخيص</button>
+                            <button class="tool-btn">💡 شرح</button>
+                        </div>
+                        <div class="app-pdf-area">
+                            <i class="fas fa-file-pdf"></i>
+                        </div>
+                    </div>
+                </div>
+                <div class="floating-elements">
+                    <div class="floating-card ai">
+                        <i class="fas fa-robot"></i>
+                        <span>ذكاء اصطناعي متقدم</span>
+                    </div>
+                    <div class="floating-card translate">
+                        <i class="fas fa-globe"></i>
+                        <span>6 لغات مدعومة</span>
+                    </div>
+                    <div class="floating-card privacy">
+                        <i class="fas fa-lock"></i>
+                        <span>معالجة محلية</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Value Proposition -->
+    <section id="features">
+        <div class="section-header fade-in">
+            <span class="section-badge">🎯 القيمة المقترحة</span>
+            <h2>لماذا <span>PDF Master AI</span>؟</h2>
+            <p>نقدم لك أقوى أدوات معالجة PDF مع ذكاء اصطناعي متقدم، كل ذلك يعمل على جهازك!</p>
+        </div>
+        <div class="value-grid">
+            <div class="value-card fade-in">
+                <div class="value-icon gradient-1">
+                    <i class="fas fa-shield-alt"></i>
+                </div>
+                <h3>خصوصية تامة</h3>
+                <p>جميع الملفات تُعالج محلياً على جهازك. لا نرفع أي شيء للسيرفر - خصوصيتك محمية 100%.</p>
+            </div>
+            <div class="value-card fade-in">
+                <div class="value-icon gradient-2">
+                    <i class="fas fa-robot"></i>
+                </div>
+                <h3>ذكاء اصطناعي Gemini</h3>
+                <p>ترجمة، تلخيص، وشرح بتقنية Feynman باستخدام أحدث نماذج Google Gemini.</p>
+            </div>
+            <div class="value-card fade-in">
+                <div class="value-icon gradient-3">
+                    <i class="fas fa-mosque"></i>
+                </div>
+                <h3>الدارجة المغربية</h3>
+                <p>الوحيد الذي يدعم الدارجة المغربية بشكل أصيل - شي حاجة ماكايناش عند الآخرين!</p>
+            </div>
+            <div class="value-card fade-in">
+                <div class="value-icon gradient-4">
+                    <i class="fas fa-images"></i>
+                </div>
+                <h3>استخراج الصور</h3>
+                <p>استخرج جميع الصور من PDF وصدّرها كملف PDF جديد بتخطيطات متعددة.</p>
+            </div>
+            <div class="value-card fade-in">
+                <div class="value-icon gradient-5">
+                    <i class="fas fa-moon"></i>
+                </div>
+                <h3>واجهة عصرية</h3>
+                <p>تصميم حديث مع وضع داكن/فاتح، تجربة مستخدم سلسة وسريعة.</p>
+            </div>
+            <div class="value-card fade-in">
+                <div class="value-icon gradient-6">
+                    <i class="fas fa-wifi"></i>
+                </div>
+                <h3>يعمل Offline</h3>
+                <p>تطبيق PWA قابل للتثبيت يعمل بدون اتصال بالإنترنت.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Customers Section -->
+    <section id="customers">
+        <div class="section-header fade-in">
+            <span class="section-badge">👥 شرائح العملاء</span>
+            <h2>من <span>يستفيد</span> من التطبيق؟</h2>
+            <p>PDF Master AI مصمم لخدمة فئات متعددة من المستخدمين</p>
+        </div>
+        <div class="customers-grid">
+            <div class="customer-card fade-in">
+                <div class="customer-avatar">👨‍🎓</div>
+                <h3>الطلاب</h3>
+                <p>تلخيص الدروس والمحاضرات بسرعة وفهم المفاهيم المعقدة</p>
+            </div>
+            <div class="customer-card fade-in">
+                <div class="customer-avatar">👩‍🏫</div>
+                <h3>المعلمون</h3>
+                <p>إعداد مواد تعليمية وترجمة المحتوى لطلابهم</p>
+            </div>
+            <div class="customer-card fade-in">
+                <div class="customer-avatar">👨‍💼</div>
+                <h3>المهنيون</h3>
+                <p>ترجمة الوثائق التقنية وتحليل التقارير</p>
+            </div>
+            <div class="customer-card fade-in">
+                <div class="customer-avatar">🔬</div>
+                <h3>الباحثون</h3>
+                <p>تحليل وتلخيص الأوراق البحثية بكفاءة عالية</p>
+            </div>
+            <div class="customer-card fade-in">
+                <div class="customer-avatar">🇲🇦</div>
+                <h3>المغاربة</h3>
+                <p>الحاجة للدارجة المغربية في التعليم والفهم</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Stats Section -->
+    <section class="stats-section">
+        <div class="stats-grid">
+            <div class="stat-item fade-in">
+                <div class="stat-number">6+</div>
+                <div class="stat-label">لغات مدعومة</div>
+            </div>
+            <div class="stat-item fade-in">
+                <div class="stat-number">100%</div>
+                <div class="stat-label">خصوصية محلية</div>
+            </div>
+            <div class="stat-item fade-in">
+                <div class="stat-number">$0</div>
+                <div class="stat-label">تكلفة الاستضافة</div>
+            </div>
+            <div class="stat-item fade-in">
+                <div class="stat-number">∞</div>
+                <div class="stat-label">ملفات غير محدودة</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features List -->
+    <section>
+        <div class="section-header fade-in">
+            <span class="section-badge">📈 الميزات الحالية</span>
+            <h2>كل ما <span>تحتاجه</span> في مكان واحد</h2>
+            <p>قائمة شاملة بجميع الميزات المتوفرة في التطبيق</p>
+        </div>
+        <div class="features-container">
+            <div class="features-list">
+                <div class="feature-item fade-in">
+                    <div class="feature-check"><i class="fas fa-check"></i></div>
+                    <div class="feature-text">
+                        <h4>رفع ومعالجة PDF</h4>
+                        <p>دعم جميع ملفات PDF</p>
+                    </div>
+                </div>
+                <div class="feature-item fade-in">
+                    <div class="feature-check"><i class="fas fa-check"></i></div>
+                    <div class="feature-text">
+                        <h4>استخراج النص</h4>
+                        <p>استخراج نص كامل ودقيق</p>
+                    </div>
+                </div>
+                <div class="feature-item fade-in">
+                    <div class="feature-check"><i class="fas fa-check"></i></div>
+                    <div class="feature-text">
+                        <h4>استخراج الصور</h4>
+                        <p>كل الصور بجودة عالية</p>
+                    </div>
+                </div>
+                <div class="feature-item fade-in">
+                    <div class="feature-check"><i class="fas fa-check"></i></div>
+                    <div class="feature-text">
+                        <h4>تصدير كـ PDF</h4>
+                        <p>تخطيطات متعددة للصور</p>
+                    </div>
+                </div>
+                <div class="feature-item fade-in">
+                    <div class="feature-check"><i class="fas fa-check"></i></div>
+                    <div class="feature-text">
+                        <h4>ترجمة بالـ AI</h4>
+                        <p>ترجمة ذكية ودقيقة</p>
+                    </div>
+                </div>
+                <div class="feature-item fade-in">
+                    <div class="feature-check"><i class="fas fa-check"></i></div>
+                    <div class="feature-text">
+                        <h4>تلخيص بالـ AI</h4>
+                        <p>ملخصات مفيدة وموجزة</p>
+                    </div>
+                </div>
+                <div class="feature-item fade-in">
+                    <div class="feature-check"><i class="fas fa-check"></i></div>
+                    <div class="feature-text">
+                        <h4>شرح Feynman</h4>
+                        <p>تبسيط المفاهيم المعقدة</p>
+                    </div>
+                </div>
+                <div class="feature-item fade-in">
+                    <div class="feature-check"><i class="fas fa-check"></i></div>
+                    <div class="feature-text">
+                        <h4>PWA قابل للتثبيت</h4>
+                        <p>تجربة تطبيق أصلي</p>
+                    </div>
+                </div>
+            </div>
+            <div class="features-visual fade-in">
+                <div class="features-showcase">
+                    <h3 style="text-align: center; margin-bottom: 2rem; font-size: 1.3rem;">
+                        <i class="fas fa-language" style="margin-left: 10px; color: var(--primary);"></i>
+                        اللغات المدعومة
+                    </h3>
+                    <div class="language-pills">
+                        <div class="lang-pill ar">🇸🇦 العربية الفصحى</div>
+                        <div class="lang-pill ary">🇲🇦 الدارجة المغربية</div>
+                        <div class="lang-pill en">🇺🇸 English</div>
+                        <div class="lang-pill fr">🇫🇷 Français</div>
+                        <div class="lang-pill es">🇪🇸 Español</div>
+                        <div class="lang-pill de">🇩🇪 Deutsch</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Tech Stack -->
+    <section id="tech">
+        <div class="section-header fade-in">
+            <span class="section-badge">🛠️ التقنيات المستخدمة</span>
+            <h2>بُني بأحدث <span>التقنيات</span></h2>
+            <p>نستخدم أفضل الأدوات والتقنيات الحديثة</p>
+        </div>
+        <div class="tech-grid">
+            <div class="tech-card fade-in">
+                <div class="tech-logo">⚛️</div>
+                <h4>React + Vite</h4>
+                <p>Frontend Framework</p>
+            </div>
+            <div class="tech-card fade-in">
+                <div class="tech-logo">🎨</div>
+                <h4>Tailwind CSS</h4>
+                <p>التصميم والواجهة</p>
+            </div>
+            <div class="tech-card fade-in">
+                <div class="tech-logo">📄</div>
+                <h4>PDF.js</h4>
+                <p>معالجة PDF</p>
+            </div>
+            <div class="tech-card fade-in">
+                <div class="tech-logo">🤖</div>
+                <h4>Gemini API</h4>
+                <p>الذكاء الاصطناعي</p>
+            </div>
+            <div class="tech-card fade-in">
+                <div class="tech-logo">📝</div>
+                <h4>jsPDF</h4>
+                <p>تصدير PDF</p>
+            </div>
+            <div class="tech-card fade-in">
+                <div class="tech-logo">📱</div>
+                <h4>Workbox</h4>
+                <p>PWA & Offline</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Business Model -->
+    <section>
+        <div class="section-header fade-in">
+            <span class="section-badge">💼 نموذج العمل</span>
+            <h2>كيف <span>نعمل</span>؟</h2>
+            <p>نظرة شاملة على استراتيجيتنا</p>
+        </div>
+        <div class="business-grid">
+            <div class="business-card fade-in">
+                <div class="business-header">
+                    <span class="business-emoji">📣</span>
+                    <h3>القنوات</h3>
+                </div>
+                <ul class="business-list">
+                    <li><i class="fas fa-check-circle"></i> تطبيق ويب (PWA قابل للتثبيت)</li>
+                    <li><i class="fas fa-check-circle"></i> مجاني ومفتوح المصدر</li>
+                    <li><i class="fas fa-check-circle"></i> مشاركة سهلة عبر الرابط</li>
+                </ul>
+            </div>
+            <div class="business-card fade-in">
+                <div class="business-header">
+                    <span class="business-emoji">💰</span>
+                    <h3>مصادر الإيرادات</h3>
+                </div>
+                <ul class="business-list">
+                    <li><i class="fas fa-check-circle"></i> Freemium: الأساسي مجاني</li>
+                    <li><i class="fas fa-check-circle"></i> Premium: حدود API أعلى</li>
+                    <li><i class="fas fa-check-circle"></i> تبرعات لدعم المطورين</li>
+                    <li><i class="fas fa-check-circle"></i> B2B: تراخيص للمؤسسات</li>
+                </ul>
+            </div>
+            <div class="business-card fade-in">
+                <div class="business-header">
+                    <span class="business-emoji">🔧</span>
+                    <h3>الأنشطة الرئيسية</h3>
+                </div>
+                <ul class="business-list">
+                    <li><i class="fas fa-check-circle"></i> تطوير وصيانة التطبيق</li>
+                    <li><i class="fas fa-check-circle"></i> تحسين prompts الـ AI</li>
+                    <li><i class="fas fa-check-circle"></i> إضافة لغات جديدة</li>
+                    <li><i class="fas fa-check-circle"></i> تحسين تجربة المستخدم</li>
+                </ul>
+            </div>
+            <div class="business-card fade-in">
+                <div class="business-header">
+                    <span class="business-emoji">🤝</span>
+                    <h3>الشراكات</h3>
+                </div>
+                <ul class="business-list">
+                    <li><i class="fas fa-check-circle"></i> Google Gemini API</li>
+                    <li><i class="fas fa-check-circle"></i> Mozilla PDF.js</li>
+                    <li><i class="fas fa-check-circle"></i> Vercel/Netlify للاستضافة</li>
+                </ul>
+            </div>
+            <div class="business-card fade-in">
+                <div class="business-header">
+                    <span class="business-emoji">🏗️</span>
+                    <h3>الموارد الرئيسية</h3>
+                </div>
+                <ul class="business-list">
+                    <li><i class="fas fa-check-circle"></i> كود React مفتوح المصدر</li>
+                    <li><i class="fas fa-check-circle"></i> مفتاح Gemini API</li>
+                    <li><i class="fas fa-check-circle"></i> فريق تطوير متخصص</li>
+                </ul>
+            </div>
+            <div class="business-card fade-in">
+                <div class="business-header">
+                    <span class="business-emoji">💸</span>
+                    <h3>هيكل التكاليف</h3>
+                </div>
+                <ul class="business-list">
+                    <li><i class="fas fa-check-circle"></i> $0: استضافة (Vercel Free)</li>
+                    <li><i class="fas fa-check-circle"></i> $0-20/شهر: API Gemini</li>
+                    <li><i class="fas fa-check-circle"></i> وقت التطوير كاستثمار</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- Competitive Advantage -->
+    <section>
+        <div class="section-header fade-in">
+            <span class="section-badge">🎨 الميزة التنافسية</span>
+            <h2>ما يميزنا عن <span>المنافسين</span></h2>
+            <p>ثلاث نقاط قوة لا يملكها أي منافس</p>
+        </div>
+        <div class="advantage-container">
+            <div class="advantage-grid">
+                <div class="advantage-card fade-in">
+                    <div class="advantage-icon">
+                        <i class="fas fa-user-shield"></i>
+                    </div>
+                    <h3>الخصوصية</h3>
+                    <p>معالجة محلية 100% على جهازك. لا نحتفظ بأي بيانات ولا نرفع أي ملف للسيرفر.</p>
+                </div>
+                <div class="advantage-card fade-in">
+                    <div class="advantage-icon">
+                        <i class="fas fa-mosque"></i>
+                    </div>
+                    <h3>الدارجة المغربية</h3>
+                    <p>لا يوجد منافس يدعم الدارجة المغربية! نحن الوحيدون في هذا المجال.</p>
+                </div>
+                <div class="advantage-card fade-in">
+                    <div class="advantage-icon">
+                        <i class="fas fa-gift"></i>
+                    </div>
+                    <h3>مجاني بالكامل</h3>
+                    <p>بدون اشتراكات أو رسوم خفية. مفتوح المصدر للجميع.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Pricing -->
+    <section id="pricing">
+        <div class="section-header fade-in">
+            <span class="section-badge">💎 الأسعار</span>
+            <h2>خطط <span>مرنة</span> للجميع</h2>
+            <p>اختر الخطة التي تناسب احتياجاتك</p>
+        </div>
+        <div class="pricing-grid">
+            <div class="pricing-card fade-in">
+                <div class="pricing-name">المجاني</div>
+                <div class="pricing-price">$0</div>
+                <div class="pricing-period">للأبد</div>
+                <ul class="pricing-features">
+                    <li><i class="fas fa-check"></i> رفع PDF غير محدود</li>
+                    <li><i class="fas fa-check"></i> استخراج النص والصور</li>
+                    <li><i class="fas fa-check"></i> تصدير كـ PDF</li>
+                    <li><i class="fas fa-check"></i> 6 لغات مدعومة</li>
+                    <li><i class="fas fa-check"></i> Dark/Light Mode</li>
+                    <li><i class="fas fa-times"></i> ترجمة AI محدودة</li>
+                </ul>
+                <button class="pricing-btn secondary">ابدأ مجاناً</button>
+            </div>
+            <div class="pricing-card featured fade-in">
+                <div class="pricing-name">Premium</div>
+                <div class="pricing-price">$9</div>
+                <div class="pricing-period">شهرياً</div>
+                <ul class="pricing-features">
+                    <li><i class="fas fa-check"></i> كل ميزات المجاني</li>
+                    <li><i class="fas fa-check"></i> ترجمة AI غير محدودة</li>
+                    <li><i class="fas fa-check"></i> تلخيص متقدم</li>
+                    <li><i class="fas fa-check"></i> شرح Feynman</li>
+                    <li><i class="fas fa-check"></i> أولوية الدعم</li>
+                    <li><i class="fas fa-check"></i> بدون إعلانات</li>
+                </ul>
+                <button class="pricing-btn primary">اشترك الآن</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-content">
+            <div class="footer-brand">
+                <div class="footer-logo">
+                    <i class="fas fa-file-pdf"></i>
+                    PDF Master AI
+                </div>
+                <p>
+                    تطبيق ويب تقدمي لمعالجة ملفات PDF مع ذكاء اصطناعي متقدم.
+                    خصوصية تامة، دعم الدارجة المغربية، ومجاني بالكامل!
+                </p>
+                <div class="social-links">
+                    <a href="#" class="social-link"><i class="fab fa-github"></i></a>
+                    <a href="#" class="social-link"><i class="fab fa-twitter"></i></a>
+                    <a href="#" class="social-link"><i class="fab fa-linkedin"></i></a>
+                    <a href="#" class="social-link"><i class="fab fa-youtube"></i></a>
+                </div>
+            </div>
+            <div class="footer-column">
+                <h4>المنتج</h4>
+                <ul class="footer-links">
+                    <li><a href="#">الميزات</a></li>
+                    <li><a href="#">الأسعار</a></li>
+                    <li><a href="#">التحديثات</a></li>
+                    <li><a href="#">خارطة الطريق</a></li>
+                </ul>
+            </div>
+            <div class="footer-column">
+                <h4>الموارد</h4>
+                <ul class="footer-links">
+                    <li><a href="#">التوثيق</a></li>
+                    <li><a href="#">API</a></li>
+                    <li><a href="#">المدونة</a></li>
+                    <li><a href="#">الدروس</a></li>
+                </ul>
+            </div>
+            <div class="footer-column">
+                <h4>الشركة</h4>
+                <ul class="footer-links">
+                    <li><a href="#">من نحن</a></li>
+                    <li><a href="#">تواصل معنا</a></li>
+                    <li><a href="#">الخصوصية</a></li>
+                    <li><a href="#">الشروط</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>© 2024 PDF Master AI. جميع الحقوق محفوظة. صُنع بـ ❤️ للمجتمع العربي</p>
+        </div>
+    </footer>
+
+    <script>
+        // Theme Toggle
+        function toggleTheme() {
+            document.body.classList.toggle('light-mode');
+            const icon = document.querySelector('.theme-toggle i');
+            if (document.body.classList.contains('light-mode')) {
+                icon.classList.remove('fa-moon');
+                icon.classList.add('fa-sun');
+            } else {
+                icon.classList.remove('fa-sun');
+                icon.classList.add('fa-moon');
+            }
+        }
+
+        // Scroll Animations
+        const observerOptions = {
+            root: null,
+            rootMargin: '0px',
+            threshold: 0.1
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.fade-in').forEach(el => {
+            observer.observe(el);
+        });
+
+        // Smooth Scroll
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        // Header Scroll Effect
+        window.addEventListener('scroll', () => {
+            const header = document.querySelector('header');
+            if (window.scrollY > 100) {
+                header.style.padding = '0.75rem 2rem';
+                header.style.boxShadow = '0 10px 30px rgba(0,0,0,0.2)';
+            } else {
+                header.style.padding = '1rem 2rem';
+                header.style.boxShadow = 'none';
+            }
+        });
+
+        // Counter Animation
+        function animateCounters() {
+            const counters = document.querySelectorAll('.stat-number');
+            counters.forEach(counter => {
+                const target = counter.innerText;
+                if (target.includes('+') || target.includes('%') || target.includes('$') || target.includes('∞')) {
+                    return;
+                }
+                let count = 0;
+                const increment = parseInt(target) / 50;
+                const updateCount = () => {
+                    if (count < parseInt(target)) {
+                        count += increment;
+                        counter.innerText = Math.ceil(count);
+                        requestAnimationFrame(updateCount);
+                    } else {
+                        counter.innerText = target;
+                    }
+                };
+                updateCount();
+            });
+        }
+
+        // Trigger counter animation when stats section is visible
+        const statsSection = document.querySelector('.stats-section');
+        const statsObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    animateCounters();
+                    statsObserver.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.5 });
+
+        if (statsSection) {
+            statsObserver.observe(statsSection);
+        }
+    </script>
+</body>
+  </html>
